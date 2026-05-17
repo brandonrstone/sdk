@@ -1,0 +1,19 @@
+{
+  "name": "@turnkey/example-payflow-demo",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "demo": "tsx src/demo.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf ./dist ./.cache"
+  },
+  "dependencies": {
+    "@turnkey/crypto": "workspace:^",
+    "@turnkey/sdk-server": "workspace:*",
+    "dotenv": "^16.0.3",
+    "ethers": "^6.10.0"
+  },
+  "devDependencies": {
+    "typescript": "5.4.3"
+  }
+}
