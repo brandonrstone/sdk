@@ -5,11 +5,9 @@ dotenv.config({ path: path.resolve(process.cwd(), ".env.local") });
 
 export type SupportedNetwork = "sepolia" | "base";
 
-export type EvmCaip2 = "eip155:11155111" | "eip155:8453";
-
 export type NetworkConfig = {
   label: string;
-  caip2: EvmCaip2;
+  caip2: "eip155:11155111" | "eip155:8453";
   chainId: number;
   rpcUrl: string;
   explorerBaseUrl: string;

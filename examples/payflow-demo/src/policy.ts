@@ -60,18 +60,14 @@ export async function ensureUsdcSmartContractInterface({
     smartContractInterface: JSON.stringify(ERC20_TRANSFER_ABI),
   });
 
-  const interfaceId = created.activity.result.createSmartContractInterfaceResult?.smartContractInterfaceId;
+  const interfaceId =
+    created.activity.result?.createSmartContractInterfaceResult?.smartContractInterfaceId;
 
   if (!interfaceId) {
     throw new Error("Failed to register USDC smart contract interface.");
   }
 
   return interfaceId;
-}
-
-export async function findPolicyByName(apiClient: TurnkeyApiClient, organizationId: string, policyName: string) {
-  const { policies } = await apiClient.getPolicies({ organizationId });
-  return policies.find((policy) => policy.policyName === policyName);
 }
 
 export async function findSweepBotUser(apiClient: TurnkeyApiClient, organizationId: string, publicKey: string) {

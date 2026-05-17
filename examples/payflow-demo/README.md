@@ -83,11 +83,21 @@ Consensus is limited to the sweep-bot user, mirroring a least-privilege automati
 
 Policy checks run even with a zero USDC balance (sign may succeed; broadcast is skipped until funded).
 
-For a confirmed on-chain sweep on Sepolia:
+Each `pnpm demo` run creates a **new** merchant deposit wallet. Re-running the script does **not** sweep a merchant you funded on a previous run.
 
-1. Fund the **merchant address** from Step 2 with [Sepolia USDC](https://faucet.circle.com/) (USDC → Ethereum Sepolia).
-2. Fund the same address with a small amount of **Sepolia ETH** for gas (e.g. [Alchemy faucet](https://www.alchemy.com/faucets/ethereum/sepolia)).
-3. Re-run `pnpm demo` (optional: set `TREASURY_ADDRESS` to reuse treasury).
+### Policy-only (default)
+
+Run `pnpm demo` once with no funding. Steps 6–7 still exercise allow/deny at sign time; broadcast is skipped when the merchant has no USDC or ETH.
+
+### Confirmed on-chain transfer
+
+Fund the **merchant address printed in Step 2 of the same run** before Step 6 executes:
+
+1. Start `pnpm demo` and copy the merchant address from Step 2.
+2. In another terminal, fund that address with **USDC** (Sepolia: [Circle faucet](https://faucet.circle.com/)) and **native ETH** for gas (Sepolia: e.g. [Alchemy Sepolia faucet](https://www.alchemy.com/faucets/ethereum/sepolia)).
+3. Let the script continue to Step 6 — it broadcasts only if both balances are non-zero when Step 6 runs.
+
+Optional: set `TREASURY_ADDRESS` in `.env.local` to reuse the same omnibus treasury across runs (merchant wallets are still created fresh each time).
 
 ## Org setup (what you need on your side)
 

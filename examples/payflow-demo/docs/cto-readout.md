@@ -127,7 +127,7 @@ From monorepo root: `pnpm --filter @turnkey/example-payflow-demo demo`
 ### Before the call
 
 1. Fill `API_PUBLIC_KEY`, `API_PRIVATE_KEY`, `ORGANIZATION_ID` in `.env.local`.  
-2. Optional: fund the **merchant address** from Step 2 with [Sepolia USDC](https://faucet.circle.com/) and **Sepolia ETH** for gas for a confirmed on-chain sweep.  
+2. Optional: for a confirmed on-chain sweep, fund the **merchant address from Step 2 of the same run** (USDC via [Circle faucet](https://faucet.circle.com/), ETH for gas) **before Step 6** — each run creates a new merchant; re-running does not sweep a wallet funded on an earlier run.  
 3. Optional: set `TREASURY_ADDRESS` to reuse a fixed treasury across runs.
 
 ### Script — what to say at each step

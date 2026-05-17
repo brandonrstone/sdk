@@ -236,17 +236,27 @@ async function main() {
   ]);
   const sweepAmount = usdcBalance > 0n ? usdcBalance : 500_000n; // 0.5 USDC if unfunded (policy-only)
 
+  const usdcFaucetHint =
+    networkKey === "sepolia"
+      ? "https://faucet.circle.com/ (USDC → Ethereum Sepolia)"
+      : "your Base mainnet USDC source";
+
   if (usdcBalance === 0n) {
     info(
-      `Merchant has 0 USDC — policy signing still runs; fund ${merchant.address} with Sepolia USDC (https://faucet.circle.com/) for a live transfer.`,
+      `Merchant has 0 USDC — policy signing still runs; fund ${merchant.address} with ${network.usdc.symbol} (${usdcFaucetHint}) for a live transfer.`,
     );
   } else {
     info(`Detected ${formatUsdc(usdcBalance, network.usdc.decimals)} ${network.usdc.symbol} on merchant wallet.`);
   }
 
+  const gasFaucetHint =
+    networkKey === "sepolia"
+      ? "https://www.alchemy.com/faucets/ethereum/sepolia"
+      : "your Base ETH source";
+
   if (ethBalance === 0n) {
     info(
-      `Merchant has 0 ETH for gas — fund ${merchant.address} with Sepolia ETH (e.g. https://www.alchemy.com/faucets/ethereum/sepolia) before broadcasting.`,
+      `Merchant has 0 native ETH for gas — fund ${merchant.address} on ${network.label} (${gasFaucetHint}) before broadcasting.`,
     );
   } else {
     info(`Merchant ETH balance: ${ethers.formatEther(ethBalance)} ETH (gas).`);
@@ -303,7 +313,7 @@ async function main() {
   kv("Malicious recipient", MALICIOUS_RECIPIENT);
 
   try {
-    await signAndBroadcastUsdcTransfer({
+    const attack = await signAndBroadcastUsdcTransfer({
       apiClient: sweepBotClient,
       provider,
       network,
@@ -314,7 +324,13 @@ async function main() {
       amount: sweepAmount,
       broadcast: false,
     });
-    fail("Attack transaction was NOT blocked — review policies on your org.");
+
+    if (attack.activity.status === "ACTIVITY_STATUS_COMPLETED") {
+      fail("Attack sign_transaction was NOT blocked — review policies on your org.");
+    } else {
+      ok("Transaction rejected by Turnkey policy engine");
+      info(`Activity status: ${attack.activity.status}`);
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     ok("Transaction rejected by Turnkey policy engine");
@@ -327,7 +343,7 @@ async function main() {
   console.log("  • Merchant wallets are created on demand and isolated by wallet-scoped policy.");
   console.log("  • Automation keys can only sign USDC.transfer() to your treasury — nothing else.");
   console.log("  • Sweeps use sign_transaction; Payflow (or this script) broadcasts via your RPC.");
-  console.log("  • Fund merchant with testnet USDC + a small amount of ETH for gas on Sepolia.");
+  console.log(`  • Fund merchant with ${network.usdc.symbol} + native ETH for gas on ${network.label} to confirm on-chain.`);
   console.log("");
 }
 
